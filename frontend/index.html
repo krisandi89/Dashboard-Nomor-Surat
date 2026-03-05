@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Nomor Surat</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/feather-icons"></script> <!-- Lightweight icons -->
+</head>
+<body>
+
+  <!-- LOADING OVERLAY -->
+  <div id="loadingOverlay" class="hidden">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- LOGIN PAGE -->
+  <div id="loginView" class="view hidden">
+    <div class="login-card">
+      <div class="login-header">
+        <i data-feather="lock" class="login-icon"></i>
+        <h2>Welcome Back</h2>
+        <p>Dashboard Nomor Surat</p>
+      </div>
+      <form id="loginForm">
+        <div class="form-group">
+          <input type="password" id="passwordInput" placeholder="Enter Password" required>
+        </div>
+        <button type="submit" class="btn-primary" id="loginBtn">Login</button>
+        <p id="loginError" class="error-msg"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- DASHBOARD PAGE -->
+  <div id="dashboardView" class="view hidden">
+    <!-- Navbar -->
+    <header class="navbar">
+      <div class="brand">
+        <i data-feather="folder" class="brand-icon"></i>
+        <span>Workspace</span>
+      </div>
+      <div class="search-bar">
+        <i data-feather="search" class="search-icon"></i>
+        <input type="text" id="searchInput" placeholder="Search in Workspace...">
+      </div>
+      <div class="user-actions">
+        <button id="logoutBtn" class="btn-icon" title="Logout">
+          <i data-feather="log-out"></i>
+        </button>
+      </div>
+    </header>
+
+    <div class="main-container">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <button class="btn-primary btn-upload" id="openUploadModalBtn">
+          <i data-feather="plus"></i> New Document
+        </button>
+        
+        <div class="filters">
+          <h3>Filters</h3>
+          
+          <div class="filter-group">
+            <label>Jenis Dokumen</label>
+            <select id="filterJenis">
+              <option value="">All Types</option>
+              <option value="Penawaran">Penawaran</option>
+              <option value="Kontrak">Kontrak</option>
+              <option value="Invoice">Invoice</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+          
+          <div class="filter-group">
+            <label>Date Range</label>
+            <input type="date" id="filterStartDate" placeholder="Start Date">
+            <input type="date" id="filterEndDate" placeholder="End Date">
+          </div>
+          
+          <div class="filter-group">
+            <label>Tags</label>
+            <input type="text" id="filterTags" placeholder="e.g. urgent, clientX">
+          </div>
+          
+          <button id="applyFiltersBtn" class="btn-secondary">Apply Filters</button>
+          <button id="resetFiltersBtn" class="btn-text">Reset</button>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="content">
+        <div class="content-header">
+          <h2>My Documents</h2>
+          <div class="view-toggles">
+            <button id="toggleListBtn" class="btn-icon active"><i data-feather="list"></i></button>
+            <button id="toggleGridBtn" class="btn-icon"><i data-feather="grid"></i></button>
+          </div>
+        </div>
+
+        <div id="docsContainer" class="docs-list">
+          <!-- Documents will be injected here via JS -->
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination">
+          <button id="prevPageBtn" class="btn-secondary" disabled>Prev</button>
+          <span id="pageIndicator">Page 1</span>
+          <button id="nextPageBtn" class="btn-secondary">Next</button>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- UPLOAD / EDIT MODAL -->
+  <div id="documentModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">Upload Document</h3>
+        <button id="closeModalBtn" class="btn-icon"><i data-feather="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <form id="documentForm">
+          <input type="hidden" id="docId"> <!-- Used for Edits -->
+          
+          <div class="form-group" id="fileGroup">
+            <label>File (PDF/DOCX/Images) *</label>
+            <input type="file" id="fileInput" accept=".pdf,.doc,.docx,image/*">
+          </div>
+          
+          <div class="form-group">
+            <label>Nomor Surat *</label>
+            <input type="text" id="nomorSurat" required>
+          </div>
+          
+          <div class="form-group">
+            <label>Perihal *</label>
+            <input type="text" id="perihal" required>
+          </div>
+          
+          <div class="form-group">
+            <label>Tujuan *</label>
+            <input type="text" id="tujuan" required>
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group half">
+              <label>Jenis Dokumen *</label>
+              <select id="jenisDokumen" required>
+                <option value="Penawaran">Penawaran</option>
+                <option value="Kontrak">Kontrak</option>
+                <option value="Invoice">Invoice</option>
+                <option value="Lainnya">Lainnya</option>
+              </select>
+            </div>
+            <div class="form-group half">
+              <label>Tanggal Surat *</label>
+              <input type="date" id="tanggalSurat" required>
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label>Tags (comma separated)</label>
+            <input type="text" id="tags" placeholder="e.g. urgent, confidential">
+          </div>
+          
+          <div class="form-group">
+            <label>Catatan</label>
+            <textarea id="catatan" rows="3"></textarea>
+          </div>
+          
+          <div class="modal-footer">
+            <button type="button" id="cancelModalBtn" class="btn-text">Cancel</button>
+            <button type="submit" id="saveDocBtn" class="btn-primary">Save Document</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
