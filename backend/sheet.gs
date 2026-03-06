@@ -95,6 +95,85 @@ function softDeleteRow(id) {
 }
 
 // ==========================================
+// SETTINGS SHEET (Jenis Dokumen Management)
+// ==========================================
+function getSettingsSheet() {
+  const props = PropertiesService.getScriptProperties();
+  const sheetId = props.getProperty('SHEET_ID');
+  if (!sheetId) throw new Error("Server configuration error: SHEET_ID not set.");
+  
+  const ss = SpreadsheetApp.openById(sheetId);
+  let sheet = ss.getSheetByName('Settings');
+  
+  // Auto-create if not exists
+  if (!sheet) {
+    sheet = ss.insertSheet('Settings');
+    sheet.getRange(1, 1, 1, 2).setValues([["category", "value"]]);
+    sheet.getRange(1, 1, 1, 2).setFontWeight("bold").setBackground("#f3f3f3");
+    sheet.setFrozenRows(1);
+    
+    // Insert defaults
+    const defaults = ["Penawaran", "Kontrak", "Invoice", "Lainnya"];
+    const rows = defaults.map(d => ["jenisDokumen", d]);
+    sheet.getRange(2, 1, rows.length, 2).setValues(rows);
+  }
+  
+  return sheet;
+}
+
+function getJenisDokumenList() {
+  const sheet = getSettingsSheet();
+  const lastRow = sheet.getLastRow();
+  if (lastRow <= 1) return [];
+  
+  const data = sheet.getRange(2, 1, lastRow - 1, 2).getValues();
+  return data
+    .filter(row => row[0] === 'jenisDokumen' && String(row[1]).trim() !== '')
+    .map(row => String(row[1]).trim());
+}
+
+function addJenisDokumen(name) {
+  if (!name || String(name).trim() === '') {
+    throw new Error("Nama jenis dokumen tidak boleh kosong.");
+  }
+  
+  const trimmed = String(name).trim();
+  const existing = getJenisDokumenList();
+  
+  if (existing.map(e => e.toLowerCase()).includes(trimmed.toLowerCase())) {
+    throw new Error("Jenis dokumen '" + trimmed + "' sudah ada.");
+  }
+  
+  const sheet = getSettingsSheet();
+  sheet.appendRow(["jenisDokumen", trimmed]);
+  
+  return { added: trimmed, list: getJenisDokumenList() };
+}
+
+function deleteJenisDokumen(name) {
+  if (!name || String(name).trim() === '') {
+    throw new Error("Nama jenis dokumen tidak boleh kosong.");
+  }
+  
+  const trimmed = String(name).trim();
+  const sheet = getSettingsSheet();
+  const lastRow = sheet.getLastRow();
+  if (lastRow <= 1) throw new Error("Jenis dokumen tidak ditemukan.");
+  
+  const data = sheet.getRange(2, 1, lastRow - 1, 2).getValues();
+  
+  // Find the row (search from bottom to top to avoid index shift)
+  for (let i = data.length - 1; i >= 0; i--) {
+    if (data[i][0] === 'jenisDokumen' && String(data[i][1]).trim().toLowerCase() === trimmed.toLowerCase()) {
+      sheet.deleteRow(i + 2); // +2 because data starts at row 2
+      return { deleted: trimmed, list: getJenisDokumenList() };
+    }
+  }
+  
+  throw new Error("Jenis dokumen '" + trimmed + "' tidak ditemukan.");
+}
+
+// ==========================================
 // RUN THIS ONCE TO SETUP YOUR GOOGLE SHEET
 // ==========================================
 function setupDatabase() {
@@ -125,6 +204,9 @@ function setupDatabase() {
   
   // Freeze the first row so it stays visible when scrolling
   sheet.setFrozenRows(1);
+  
+  // Also setup Settings sheet (auto-creates with defaults)
+  getSettingsSheet();
   
   Logger.log("✅ Database Setup Complete! You can now use the app.");
 }

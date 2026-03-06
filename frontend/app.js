@@ -16,6 +16,7 @@ let state = {
   total: 0,
   sortField: 'uploadedAt',
   sortOrder: 'desc',
+  jenisList: [],
   filters: {
     search: '',
     jenis: '',
@@ -79,7 +80,15 @@ const DOM = {
   catatan: document.getElementById('catatan'),
 
   // Buttons
-  openUploadModalBtn: document.getElementById('openUploadModalBtn')
+  openUploadModalBtn: document.getElementById('openUploadModalBtn'),
+
+  // Jenis Dokumen Modal
+  manageJenisBtn: document.getElementById('manageJenisBtn'),
+  jenisModal: document.getElementById('jenisModal'),
+  closeJenisModalBtn: document.getElementById('closeJenisModalBtn'),
+  newJenisInput: document.getElementById('newJenisInput'),
+  addJenisBtn: document.getElementById('addJenisBtn'),
+  jenisListEl: document.getElementById('jenisList')
 };
 
 // ----------------------------------------------------
@@ -98,7 +107,7 @@ function checkAuth() {
   if (state.token) {
     DOM.loginView.classList.add('hidden');
     DOM.dashboardView.classList.remove('hidden');
-    fetchDocs();
+    fetchJenisDokumen().then(() => fetchDocs());
   } else {
     DOM.dashboardView.classList.add('hidden');
     DOM.loginView.classList.remove('hidden');
@@ -568,3 +577,137 @@ function handleUnauthorized() {
   state.token = null;
   checkAuth();
 }
+
+// ----------------------------------------------------
+// JENIS DOKUMEN MANAGEMENT
+// ----------------------------------------------------
+async function fetchJenisDokumen() {
+  try {
+    const res = await apiRequest('?route=jenisDokumen', 'GET');
+    if (res.status === 200) {
+      state.jenisList = res.data.list || [];
+      populateJenisDropdowns();
+    } else if (res.status === 401) {
+      handleUnauthorized();
+    }
+  } catch (err) {
+    console.error('Fetch jenis dokumen error:', err);
+    // Fallback to empty list
+    state.jenisList = [];
+  }
+}
+
+function populateJenisDropdowns() {
+  // Filter dropdown (sidebar)
+  const currentFilter = DOM.filterJenis.value;
+  DOM.filterJenis.innerHTML = '<option value="">All Types</option>';
+  state.jenisList.forEach(j => {
+    const opt = document.createElement('option');
+    opt.value = j;
+    opt.textContent = j;
+    DOM.filterJenis.appendChild(opt);
+  });
+  DOM.filterJenis.value = currentFilter;
+
+  // Form dropdown (upload/edit modal)
+  const currentForm = DOM.jenisDokumen.value;
+  DOM.jenisDokumen.innerHTML = '';
+  state.jenisList.forEach(j => {
+    const opt = document.createElement('option');
+    opt.value = j;
+    opt.textContent = j;
+    DOM.jenisDokumen.appendChild(opt);
+  });
+  // Restore selection if still valid
+  if (state.jenisList.includes(currentForm)) {
+    DOM.jenisDokumen.value = currentForm;
+  }
+}
+
+function renderJenisList() {
+  DOM.jenisListEl.innerHTML = '';
+  state.jenisList.forEach(j => {
+    const li = document.createElement('li');
+    li.className = 'jenis-list-item';
+    li.innerHTML = `
+      <span class="jenis-name">${j}</span>
+      <button class="btn-icon btn-delete-jenis" title="Hapus" data-name="${j}">
+        <i data-feather="trash-2"></i>
+      </button>
+    `;
+    DOM.jenisListEl.appendChild(li);
+  });
+  feather.replace();
+
+  // Attach delete handlers
+  DOM.jenisListEl.querySelectorAll('.btn-delete-jenis').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const name = btn.getAttribute('data-name');
+      if (!confirm(`Hapus jenis dokumen "${name}"?`)) return;
+      showLoading();
+      try {
+        const res = await apiRequest('?route=deleteJenis', 'POST', { name });
+        if (res.status === 200) {
+          state.jenisList = res.data.list || [];
+          populateJenisDropdowns();
+          renderJenisList();
+        } else if (res.status === 401) {
+          handleUnauthorized();
+        } else {
+          alert('Gagal menghapus: ' + (res.data.error || 'Unknown error'));
+        }
+      } catch (err) {
+        alert('Gagal menghapus: ' + err.toString());
+      }
+      hideLoading();
+    });
+  });
+}
+
+// Open Jenis Modal
+DOM.manageJenisBtn.addEventListener('click', () => {
+  renderJenisList();
+  DOM.jenisModal.classList.remove('hidden');
+  DOM.newJenisInput.value = '';
+  DOM.newJenisInput.focus();
+});
+
+// Close Jenis Modal
+DOM.closeJenisModalBtn.addEventListener('click', () => {
+  DOM.jenisModal.classList.add('hidden');
+});
+
+// Add new Jenis
+DOM.addJenisBtn.addEventListener('click', async () => {
+  const name = DOM.newJenisInput.value.trim();
+  if (!name) {
+    DOM.newJenisInput.focus();
+    return;
+  }
+  showLoading();
+  try {
+    const res = await apiRequest('?route=addJenis', 'POST', { name });
+    if (res.status === 200) {
+      state.jenisList = res.data.list || [];
+      populateJenisDropdowns();
+      renderJenisList();
+      DOM.newJenisInput.value = '';
+      DOM.newJenisInput.focus();
+    } else if (res.status === 401) {
+      handleUnauthorized();
+    } else {
+      alert('Gagal menambah: ' + (res.data.error || 'Unknown error'));
+    }
+  } catch (err) {
+    alert('Gagal menambah: ' + err.toString());
+  }
+  hideLoading();
+});
+
+// Allow Enter key to add jenis
+DOM.newJenisInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') {
+    e.preventDefault();
+    DOM.addJenisBtn.click();
+  }
+});

@@ -50,6 +50,15 @@ function handleRequest(method, e) {
     if (method === 'POST' && route === 'delete') {
       return respond(deleteDocument(body.id));
     }
+    if (method === 'GET' && route === 'jenisDokumen') {
+      return respond({ list: getJenisDokumenList() });
+    }
+    if (method === 'POST' && route === 'addJenis') {
+      return respond(addJenisDokumen(body.name));
+    }
+    if (method === 'POST' && route === 'deleteJenis') {
+      return respond(deleteJenisDokumen(body.name));
+    }
     
     return respond({ error: 'Route not found' }, 404);
   } catch (error) {

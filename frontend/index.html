@@ -65,11 +65,11 @@
             <label>Jenis Dokumen</label>
             <select id="filterJenis">
               <option value="">All Types</option>
-              <option value="Penawaran">Penawaran</option>
-              <option value="Kontrak">Kontrak</option>
-              <option value="Invoice">Invoice</option>
-              <option value="Lainnya">Lainnya</option>
+              <!-- Options populated dynamically from API -->
             </select>
+            <button id="manageJenisBtn" class="btn-text btn-manage-jenis" type="button">
+              <i data-feather="settings"></i> Kelola Jenis
+            </button>
           </div>
           
           <div class="filter-group">
@@ -147,10 +147,7 @@
             <div class="form-group half">
               <label>Jenis Dokumen *</label>
               <select id="jenisDokumen" required>
-                <option value="Penawaran">Penawaran</option>
-                <option value="Kontrak">Kontrak</option>
-                <option value="Invoice">Invoice</option>
-                <option value="Lainnya">Lainnya</option>
+                <!-- Options populated dynamically from API -->
               </select>
             </div>
             <div class="form-group half">
@@ -174,6 +171,25 @@
             <button type="submit" id="saveDocBtn" class="btn-primary">Save Document</button>
           </div>
         </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MANAGE JENIS DOKUMEN MODAL -->
+  <div id="jenisModal" class="modal hidden">
+    <div class="modal-content jenis-modal-content">
+      <div class="modal-header">
+        <h3>Kelola Jenis Dokumen</h3>
+        <button id="closeJenisModalBtn" class="btn-icon"><i data-feather="x"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="jenis-add-form">
+          <input type="text" id="newJenisInput" placeholder="Nama jenis baru...">
+          <button id="addJenisBtn" class="btn-primary"><i data-feather="plus"></i> Tambah</button>
+        </div>
+        <ul id="jenisList" class="jenis-list">
+          <!-- Items populated dynamically -->
+        </ul>
       </div>
     </div>
   </div>

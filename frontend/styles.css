@@ -583,3 +583,84 @@ textarea:focus {
   gap: 0.75rem;
   margin-top: 1rem;
 }
+
+/* MANAGE JENIS DOKUMEN */
+.btn-manage-jenis {
+  width: 100%;
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  padding: 0.35rem 0.5rem;
+  gap: 0.35rem;
+}
+
+.btn-manage-jenis i {
+  width: 14px;
+  height: 14px;
+}
+
+.jenis-modal-content {
+  max-width: 450px;
+}
+
+.jenis-add-form {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.jenis-add-form input {
+  flex: 1;
+}
+
+.jenis-add-form .btn-primary {
+  white-space: nowrap;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.85rem;
+}
+
+.jenis-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.jenis-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid #f1f3f4;
+  transition: var(--transition);
+  border-radius: 4px;
+}
+
+.jenis-list-item:hover {
+  background: #f8f9fa;
+}
+
+.jenis-name {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--text-main);
+}
+
+.btn-delete-jenis {
+  width: 28px;
+  height: 28px;
+  color: var(--text-muted);
+  opacity: 0.5;
+  transition: var(--transition);
+}
+
+.btn-delete-jenis:hover {
+  opacity: 1;
+  color: var(--danger);
+  background: #fce8e6;
+}
+
+.btn-delete-jenis i {
+  width: 14px;
+  height: 14px;
+}
